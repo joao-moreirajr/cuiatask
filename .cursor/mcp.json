@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cuiatask": {
+      "type": "http",
+      "url": "https://localhost-c1764d1c.deco.host/mcp"
+    }
+  }
+}

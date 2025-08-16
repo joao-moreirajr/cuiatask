@@ -1,0 +1,256 @@
+### Testes para o Mini-App Cuiatask
+
+# ========================================
+# HEALTH CHECK
+# ========================================
+GET {{baseUrl}}/api/health
+Content-Type: application/json
+
+###
+
+# ========================================
+# MCP TOOLS - CÂMARA DOS DEPUTADOS
+# ========================================
+
+# Buscar deputados
+POST {{baseUrl}}/api/mcp/camara/deputado/lookup
+Content-Type: application/json
+
+{
+  "nome": "João Silva",
+  "uf": "SP",
+  "partido": "PART"
+}
+
+###
+
+# Buscar deputado por ID
+POST {{baseUrl}}/api/mcp/camara/deputado/lookup
+Content-Type: application/json
+
+{
+  "id": 123
+}
+
+###
+
+# Votações de um deputado
+POST {{baseUrl}}/api/mcp/camara/deputado/votacoes
+Content-Type: application/json
+
+{
+  "id": 123,
+  "limit": 10
+}
+
+###
+
+# Presenças de um deputado
+POST {{baseUrl}}/api/mcp/camara/deputado/presencas
+Content-Type: application/json
+
+{
+  "id": 123,
+  "ano": 2024
+}
+
+###
+
+# Buscar proposições
+POST {{baseUrl}}/api/mcp/camara/proposicoes/buscar
+Content-Type: application/json
+
+{
+  "termo": "saúde",
+  "ano": 2024,
+  "limit": 20
+}
+
+###
+
+# ========================================
+# WHATSAPP WEBHOOK
+# ========================================
+
+# Simula mensagem recebida do WhatsApp
+POST {{baseUrl}}/api/wa/inbound
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": {
+    "instanceName": "test-instance"
+  },
+  "data": {
+    "key": {
+      "remoteJid": "5511989833697@s.whatsapp.net",
+      "fromMe": false,
+      "id": "msg-123"
+    },
+    "message": {
+      "conversation": "Quem é o deputado João Silva?"
+    },
+    "messageTimestamp": 1704067200,
+    "pushName": "Usuário Teste"
+  }
+}
+
+###
+
+# Comando de ajuda
+POST {{baseUrl}}/api/wa/inbound
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": {
+    "instanceName": "test-instance"
+  },
+  "data": {
+    "key": {
+      "remoteJid": "5511989833697@s.whatsapp.net",
+      "fromMe": false,
+      "id": "msg-124"
+    },
+    "message": {
+      "conversation": "ajuda"
+    },
+    "messageTimestamp": 1704067200,
+    "pushName": "Usuário Teste"
+  }
+}
+
+###
+
+# Consulta de votações
+POST {{baseUrl}}/api/wa/inbound
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": {
+    "instanceName": "test-instance"
+  },
+  "data": {
+    "key": {
+      "remoteJid": "5511989833697@s.whatsapp.net",
+      "fromMe": false,
+      "id": "msg-125"
+    },
+    "message": {
+      "conversation": "Votações do deputado 123"
+    },
+    "messageTimestamp": 1704067200,
+    "pushName": "Usuário Teste"
+  }
+}
+
+###
+
+# ========================================
+# CACHE MANAGEMENT
+# ========================================
+
+# Invalidar cache de um deputado específico
+POST {{baseUrl}}/api/cache/refresh
+Content-Type: application/json
+
+{
+  "deputyId": 123
+}
+
+###
+
+# Invalidar todo o cache
+POST {{baseUrl}}/api/cache/refresh
+Content-Type: application/json
+
+{}
+
+###
+
+# Estatísticas do cache
+GET {{baseUrl}}/api/cache/stats
+Content-Type: application/json
+
+###
+
+# ========================================
+# VARIÁVEIS DE AMBIENTE
+# ========================================
+@baseUrl = http://localhost:3000
+@evolutionUrl = https://evolution.joaomoreira.tech
+@evolutionToken = 4F623CB42D6C-4610-940D-B70459DCCAB6
+
+# ========================================
+# TESTES DE INTEGRAÇÃO
+# ========================================
+
+# Teste completo do fluxo NLU
+POST {{baseUrl}}/api/wa/inbound
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": {
+    "instanceName": "test-instance"
+  },
+  "data": {
+    "key": {
+      "remoteJid": "5511989833697@s.whatsapp.net",
+      "fromMe": false,
+      "id": "msg-126"
+    },
+    "message": {
+      "conversation": "Presença do deputado 456 em 2024"
+    },
+    "messageTimestamp": 1704067200,
+    "pushName": "Usuário Teste"
+  }
+}
+
+###
+
+# Teste de proposições
+POST {{baseUrl}}/api/wa/inbound
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": {
+    "instanceName": "test-instance"
+  },
+  "data": {
+    "key": {
+      "remoteJid": "5511989833697@s.whatsapp.net",
+      "fromMe": false,
+      "id": "msg-127"
+    },
+    "message": {
+      "conversation": "Proposições sobre educação"
+    },
+    "messageTimestamp": 1704067200,
+    "pushName": "Usuário Teste"
+  }
+}
+
+###
+
+# ========================================
+# NOTAS DE USO
+# ========================================
+# 
+# 1. Configure as variáveis @baseUrl, @evolutionUrl e @evolutionToken
+# 2. Execute os testes na ordem sugerida
+# 3. Verifique os logs do servidor para debug
+# 4. Use o comando "ajuda" no WhatsApp para ver todos os comandos
+# 5. Teste diferentes intents para validar o workflow NLU
+#
+# Comandos WhatsApp disponíveis:
+# - "ajuda" - Mostra todos os comandos
+# - "Quem é o deputado [nome]?" - Busca deputado
+# - "Votações do deputado [ID]" - Histórico de votações
+# - "Presença do deputado [ID] em [ano]" - Controle de frequência
+# - "Proposições sobre [tema]" - Busca por tema
+# - "análise" ou "insights" - Gera 3 insights baseados nos dados
+
